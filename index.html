@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en" class=""><head><script>window.livecodes = window.livecodes || {};</script><title>Untitled Project</title><meta name="title" content="Untitled Project"><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0"><link rel="stylesheet" href="./style.css"><script src="https://cdn.jsdelivr.net/npm/es-module-shims@1.10.0/dist/es-module-shims.js" async=""></script><script type="importmap">{
+  "imports": {}
+}</script></head><body>ai_studio_code(1).html
+
+
+
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sparkle-Fizz Slacker! — Miku &amp; Neru TTS Fanfic</title>
+  <style>
+    :root {
+      --miku-teal: #39c5bb;
+      --miku-light: #e6fffa;
+      --neru-gold: #ffc400;
+      --neru-light: #fffbeb;
+      --bubble-pink: #ff85c0;
+      --bg-grad: linear-gradient(135deg, #e0fbfc 0%, #fff7d6 50%, #ffe6f2 100%);
+      --text-main: #2d3748;
+      --card-bg: rgba(255, 255, 255, 0.92);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg-grad);
+      background-attachment: fixed;
+      color: var(--text-main);
+      line-height: 1.7;
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding-bottom: 80px;
+    }
+
+    /* Floating Background Bubbles */
+    .bubble-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .bg-bubble {
+      position: absolute;
+      bottom: -100px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.9), rgba(57, 197, 187, 0.25) 60%, rgba(255, 133, 192, 0.35));
+      border: 1.5px solid rgba(255, 255, 255, 0.7);
+      box-shadow: inset 0 0 10px rgba(255, 255, 255, 0.8);
+      animation: floatUp linear infinite;
+    }
+
+    @keyframes floatUp {
+      0% {
+        transform: translateY(0) translateX(0) scale(1);
+        opacity: 0;
+      }
+      10% {
+        opacity: 0.75;
+      }
+      90% {
+        opacity: 0.75;
+      }
+      100% {
+        transform: translateY(-115vh) translateX(30px) scale(1.15);
+        opacity: 0;
+      }
+    }
+
+    /* Layout */
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 800px;
+      margin: 30px auto;
+      padding: 0 18px;
+    }
+
+    header {
+      background: var(--card-bg);
+      border-radius: 24px;
+      padding: 28px 24px 20px;
+      text-align: center;
+      box-shadow: 0 12px 32px rgba(57, 197, 187, 0.18);
+      border: 2px solid #ffffff;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 2rem;
+      background: linear-gradient(90deg, #1ea89e, #ff69b4, #e6a800);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      letter-spacing: -0.5px;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: #64748b;
+      font-size: 0.95rem;
+    }
+
+    .tags {
+      margin-top: 12px;
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tag {
+      font-size: 0.78rem;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .tag.miku { background: var(--miku-light); color: #0f766e; border: 1px solid var(--miku-teal); }
+    .tag.neru { background: var(--neru-light); color: #b45309; border: 1px solid var(--neru-gold); }
+    .tag.bubbly { background: #fff0f6; color: #be185d; border: 1px solid var(--bubble-pink); }
+
+    /* Sticky TTS Control Bar */
+    .tts-panel {
+      position: sticky;
+      top: 14px;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      padding: 14px 18px;
+      margin-bottom: 24px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.09);
+      border: 2px solid var(--miku-teal);
+    }
+
+    .tts-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      justify-content: space-between;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 9px 15px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.15s ease, opacity 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    button:active {
+      transform: scale(0.96);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-play {
+      background: linear-gradient(135deg, var(--miku-teal), #2bb3a9);
+      color: white;
+      box-shadow: 0 4px 12px rgba(57, 197, 187, 0.35);
+    }
+
+    .btn-pause {
+      background: var(--neru-gold);
+      color: #422006;
+    }
+
+    .btn-stop {
+      background: #f1f5f9;
+      color: #475569;
+    }
+
+    .tts-settings {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.85rem;
+      color: #475569;
+    }
+
+    .tts-settings label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+    }
+
+    select {
+      max-width: 190px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: 1.5px solid #cbd5e1;
+      font-size: 0.85rem;
+      background: white;
+    }
+
+    input[type="range"] {
+      accent-color: var(--miku-teal);
+      width: 85px;
+    }
+
+    .status-bar {
+      margin-top: 8px;
+      font-size: 0.82rem;
+      color: #64748b;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Story Area */
+    .story-card {
+      background: var(--card-bg);
+      border-radius: 24px;
+      padding: 28px 26px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.06);
+      border: 2px solid #ffffff;
+    }
+
+    .line {
+      padding: 12px 16px;
+      margin: 10px 0;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: background-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+      border-left: 4px solid transparent;
+      position: relative;
+    }
+
+    .line:hover {
+      background-color: rgba(241, 245, 249, 0.75);
+    }
+
+    /* Character styles */
+    .line[data-speaker="narrator"] {
+      border-left-color: #cbd5e1;
+    }
+
+    .line[data-speaker="miku"] {
+      background: rgba(230, 255, 250, 0.55);
+      border-left-color: var(--miku-teal);
+    }
+
+    .line[data-speaker="neru-grumpy"] {
+      background: rgba(255, 251, 235, 0.75);
+      border-left-color: #eab308;
+    }
+
+    .line[data-speaker="neru-bubbly"] {
+      background: linear-gradient(90deg, rgba(255, 240, 246, 0.85), rgba(255, 251, 235, 0.85));
+      border-left-color: var(--bubble-pink);
+    }
+
+    .speaker-badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+
+    .badge-miku { background: var(--miku-teal); color: white; }
+    .badge-neru-grumpy { background: #eab308; color: #422006; }
+    .badge-neru-bubbly {
+      background: linear-gradient(90deg, #ff69b4, #ffc400);
+      color: white;
+    }
+
+    /* Currently Spoken Highlight */
+    .line.speaking {
+      background: #ffffff !important;
+      box-shadow: 0 0 0 2.5px var(--miku-teal), 0 8px 20px rgba(57, 197, 187, 0.22);
+      transform: translateX(4px);
+    }
+
+    .line[data-speaker="neru-bubbly"].speaking {
+      box-shadow: 0 0 0 2.5px var(--bubble-pink), 0 8px 20px rgba(255, 105, 180, 0.25);
+    }
+
+    .line[data-speaker="neru-grumpy"].speaking {
+      box-shadow: 0 0 0 2.5px var(--neru-gold), 0 8px 20px rgba(234, 179, 8, 0.22);
+    }
+
+    .sfx {
+      font-weight: 800;
+      color: #db2777;
+      letter-spacing: 0.5px;
+    }
+
+    .zap-burst {
+      animation: zapPulse 0.9s ease;
+    }
+
+    @keyframes zapPulse {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.03); background-color: #ffe4f2; }
+      100% { transform: scale(1); }
+    }
+
+    .divider {
+      text-align: center;
+      margin: 24px 0;
+      color: #94a3b8;
+      font-size: 1.2rem;
+      letter-spacing: 8px;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 24px;
+      color: #64748b;
+      font-size: 0.85rem;
+    }
+  </style>
+
+
+
+  <div class="bubble-bg" id="bubbleBg"></div>
+
+  <div class="container">
+    <header>
+      <h1>🫧 Sparkle-Fizz Slacker! 🫧</h1>
+      <p class="subtitle">When Miku's Bubbly Ray meets Neru's unbreakable laziness</p>
+      <div class="tags">
+        <span class="tag miku">Hatsune Miku</span>
+        <span class="tag neru">Akita Neru</span>
+        <span class="tag bubbly">Bubbly Virtual Slacker-Idol</span>
+      </div>
+    </header>
+
+    <div class="tts-panel">
+      <div class="tts-controls">
+        <div class="btn-group">
+          <button class="btn-play" id="playBtn">▶ Read Aloud</button>
+          <button class="btn-pause" id="pauseBtn" disabled="">⏸ Pause</button>
+          <button class="btn-stop" id="stopBtn" disabled="">⏹ Stop</button>
+        </div>
+
+        <div class="tts-settings">
+          <label>
+            Voice:
+            <select id="voiceSelect"></select>
+          </label>
+          <label>
+            Speed:
+            <input type="range" id="rateSlider" min="0.7" max="1.5" step="0.05" value="1.0">
+            <span id="rateVal">1.0x</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="status-bar">
+        <span id="statusText">Click <strong>Read Aloud</strong> or click any paragraph to jump right in!</span>
+        <span id="progressText">Line 0 / 28</span>
+      </div>
+    </div>
+
+    <main class="story-card" id="story">
+      <p class="line" data-speaker="narrator">
+        It was a bright Tuesday afternoon in the digital studio, and Akita Neru had successfully achieved horizontal enlightenment on the breakroom couch.
+      </p>
+
+      <p class="line" data-speaker="narrator">
+        One yellow sneaker dangled off the armrest. Her trusty flip phone glowed in front of her face, thumbs tapping out a relentless stream of dry commentary while a half-empty bag of potato chips rested safely on her stomach.
+      </p>
+
+      <p class="line" data-speaker="miku">
+        <span class="speaker-badge badge-miku">Miku</span>
+        "Neru-chaaan! Five minutes until our collab livestream! Why are you still horizontal?!"
+      </p>
+
+      <p class="line" data-speaker="narrator">
+        Hatsune Miku skidded into the room in a blur of turquoise twin-tails. Except instead of holding a microphone, she was cradling a bizarre, pastel-pink contraption that looked like a sci-fi hairdryer fused with a giant bottle of dish soap.
+      </p>
+
+      <p class="line" data-speaker="neru-grumpy">
+        <span class="speaker-badge badge-neru-grumpy">Neru</span>
+        "Tch. Keep your voice down. My social battery is at two percent, and frankly, I don't feel like doing cute idol dances today. Or ever."
+      </p>
+
+      <p class="line" data-speaker="miku">
+        <span class="speaker-badge badge-miku">Miku</span>
+        "Aww, come on! The fans want sparkle! They want pep! They want effervescent charm! Which is why I borrowed this from the prop lab!"
+      </p>
+
+      <p class="line" data-speaker="narrator">
+        Neru squinted suspiciously over the top of her phone.
+      </p>
+
+      <p class="line" data-speaker="neru-grumpy">
+        <span class="speaker-badge badge-neru-grumpy">Neru</span>
+        "Miku. Put down the weird plastic ray gun. Whatever that is, I'm not paying for the dry cleaning."
+      </p>
+
+      <p class="line" data-speaker="miku">
+        <span class="speaker-badge badge-miku">Miku</span>
+        "It's the Bubbly Ray Three-Thousand! It won't hurt a bit—it just injects pure, concentrated idol sparkle straight into your aura! Hold still!"
+      </p>
+
+      <p class="line" data-speaker="neru-grumpy">
+        <span class="speaker-badge badge-neru-grumpy">Neru</span>
+        "Hey—wait, don't point that at my—"
+      </p>
+
+      <p class="line" data-speaker="narrator" data-zap="true" data-tts="Fizz, pop, bling! A swirling beam of iridescent rainbow foam shot across the room and splashed right onto Neru's chest.">
+        <span class="sfx">*FIZZ—POP—BLING!*</span> A swirling beam of iridescent rainbow foam shot across the room and splashed right onto Neru's chest.
+      </p>
+
+      <p class="line" data-speaker="narrator">
+        A cloud of shimmering soap bubbles erupted around the couch, smelling faintly of lemon soda and strawberry frosting. Neru vanished inside the sparkling mist, coughing once—except her cough sounded strangely like a wind chime.
+      </p>
+
+      <p class="line" data-speaker="miku">
+        <span class="speaker-badge badge-miku">Miku</span>
+        "Oops! Maybe I set it to maximum fizz? Neru, are you okay?!"
+      </p>
+
+      <p class="line" data-speaker="narrator">
+        The bubbles popped away in cheerful little bursts. Neru sat up slowly. Her hair clip gleamed with glossy sparkles, tiny pastel bubbles floated lazily off her shoulders, and her eyes were practically twinkling with stars.
+      </p>
+
+      <p class="line" data-speaker="neru-bubbly" data-tts="Ooh! Miku, what did you just hit me with?! I feel like a shook-up bottle of peach soda! Teehee! Wait, why did I just giggle?!">
+        <span class="speaker-badge badge-neru-bubbly">Neru (Bubbly)</span>
+        "Ooh! Miku, what did you just hit me with?! I feel like a shook-up bottle of peach soda! Teehee~ Wait, why did I just giggle?!"
+      </p>
+
+      <p class="line" data-speaker="miku">
+        <span class="speaker-badge badge-miku">Miku</span>
+        "Yay! It worked! You sound so bright and peppy! Now hurry, grab your headset so we can practice the synchronized dance routine!"
+      </p>
+
+      <p class="line" data-speaker="narrator">
+        Neru beamed an impossibly radiant, heartwarming smile—and immediately flopped backward onto the cushions, kicking her legs happily in the air.
+      </p>
+
+      <p class="line" data-speaker="neru-bubbly" data-tts="No way, bestie! Dancing sounds like, super-duper tiring, yay! Let's totally cancel rehearsal and vibe right here instead! Pop!">
+        <span class="speaker-badge badge-neru-bubbly">Neru (Bubbly)</span>
+        "No way, bestie! Dancing sounds like, super-duper tiring, yay! Let's totally cancel rehearsal and vibe right here instead! <span class="sfx">*pop!*</span>"
+      </p>
+
+      <p class="line" data-speaker="miku">
+        <span class="speaker-badge badge-miku">Miku</span>
+        "Huh? Wait a second! You're supposed to have idol motivation!"
+      </p>
+
+      <p class="line" data-speaker="neru-bubbly" data-tts="Oh, I have tons of motivation! Motivation to do absolutely nothing at maximum sparkle capacity! Look, I even found the remote! Woohoo!">
+        <span class="speaker-badge badge-neru-bubbly">Neru (Bubbly)</span>
+        "Oh, I have TONS of motivation! Motivation to do absolutely nothing at maximum sparkle capacity! Look, I even found the remote! Woohoo~"
+      </p>
+
+      <div class="divider">🫧 ✧ 🫧</div>
+
+      <p class="line" data-speaker="narrator">
+        Ten minutes later, Miku sat nervously beside Neru in front of the studio webcam. The stream was already live, and Neru hadn't moved an inch from her blanket cocoon.
+      </p>
+
+      <p class="line" data-speaker="narrator">
+        Instead of singing a high-energy pop anthem, Neru held her yellow phone with both hands, surrounded by floating pink bubbles, and grinned straight into the lens.
+      </p>
+
+      <p class="line" data-speaker="neru-bubbly" data-tts="Hiii sparkle-babies!! Welcome to today's ultra-special couch potato stream! Today's choreography is called, Staring At My Phone While Eating Chips! Smash that like button if you're avoiding responsibilities too! Yay!">
+        <span class="speaker-badge badge-neru-bubbly">Neru (Bubbly)</span>
+        "Hiii sparkle-babies!! Welcome to today's ultra-special couch potato stream! Today's choreography is called <em>Staring At My Phone While Eating Chips</em>! Smash that like button if you're avoiding responsibilities too! Yay!~"
+      </p>
+
+      <p class="line" data-speaker="miku">
+        <span class="speaker-badge badge-miku">Miku</span>
+        "Neru! You can't just tell thirty thousand viewers to slack off—wait. Why is the chat going so fast?!"
+      </p>
+
+      <p class="line" data-speaker="narrator">
+        The comment section exploded with hearts, bubble emojis, and super-chats. Fans couldn't get enough of the glittering, hyper-cheerful slacker-idol crunching potato chips between bubbly giggles.
+      </p>
+
+      <p class="line" data-speaker="neru-bubbly" data-tts="Aww, thank you for the donation, User Ninety-Nine! Remember to drink water and take a super-fluffy power nap whenever your boss isn't looking! Love youuu, teehee!">
+        <span class="speaker-badge badge-neru-bubbly">Neru (Bubbly)</span>
+        "Aww, thank you for the donation, User Ninety-Nine! Remember to drink water and take a super-fluffy power nap whenever your boss isn't looking! Love youuu, teehee~!"
+      </p>
+
+      <p class="line" data-speaker="miku">
+        <span class="speaker-badge badge-miku">Miku</span>
+        "Wait... I accidentally invented the ultimate relatable virtual idol..."
+      </p>
+
+      <p class="line" data-speaker="neru-bubbly" data-tts="Pass the soda, Miku-chan! Being an unstoppable bubbly slacker is hard work—time for a nap break on stream! Pop, pop, snooze!">
+        <span class="speaker-badge badge-neru-bubbly">Neru (Bubbly)</span>
+        "Pass the soda, Miku-chan! Being an unstoppable bubbly slacker is hard work—time for a nap break on stream! <span class="sfx">*pop, pop, snooze~*</span>"
+      </p>
+    </main>
+
+    <footer>
+      Tip: Click any paragraph to start reading from that line. Voice variety depends on voices installed in your OS/browser.
+    </footer>
+  </div>
+
+  <script>
+    // Generate floating background bubbles
+    const bubbleBg = document.getElementById('bubbleBg');
+    for (let i = 0; i < 18; i++) {
+      const b = document.createElement('div');
+      b.className = 'bg-bubble';
+      const size = 18 + Math.random() * 55;
+      b.style.width = `${size}px`;
+      b.style.height = `${size}px`;
+      b.style.left = `${Math.random() * 100}%`;
+      b.style.animationDuration = `${9 + Math.random() * 14}s`;
+      b.style.animationDelay = `${-Math.random() * 15}s`;
+      bubbleBg.appendChild(b);
+    }
+
+    // TTS Logic
+    const synth = window.speechSynthesis;
+    const lines = Array.from(document.querySelectorAll('.line'));
+    const playBtn = document.getElementById('playBtn');
+    const pauseBtn = document.getElementById('pauseBtn');
+    const stopBtn = document.getElementById('stopBtn');
+    const voiceSelect = document.getElementById('voiceSelect');
+    const rateSlider = document.getElementById('rateSlider');
+    const rateVal = document.getElementById('rateVal');
+    const statusText = document.getElementById('statusText');
+    const progressText = document.getElementById('progressText');
+
+    let voices = [];
+    let currentIndex = 0;
+    let isPlaying = false;
+    let isPaused = false;
+    let speechSessionId = 0;
+
+    progressText.textContent = `Line 0 / ${lines.length}`;
+
+    function populateVoices() {
+      voices = synth.getVoices();
+      const prevSelected = voiceSelect.value;
+      voiceSelect.innerHTML = '';
+
+      if (voices.length === 0) {
+        const opt = document.createElement('option');
+        opt.textContent = 'Default System Voice';
+        voiceSelect.appendChild(opt);
+        return;
+      }
+
+      // Prefer English voices first, keep all available
+      const sorted = [...voices].sort((a, b) => {
+        const aEn = a.lang.startsWith('en') ? 0 : 1;
+        const bEn = b.lang.startsWith('en') ? 0 : 1;
+        return aEn - bEn;
+      });
+
+      sorted.forEach((voice) => {
+        const option = document.createElement('option');
+        option.value = voice.name;
+        option.textContent = `${voice.name} (${voice.lang})`;
+        voiceSelect.appendChild(option);
+      });
+
+      if (prevSelected && sorted.some(v => v.name === prevSelected)) {
+        voiceSelect.value = prevSelected;
+      } else {
+        // Auto-pick a pleasant English female voice if available
+        const preferred = sorted.find(v =>
+          v.lang.startsWith('en') &&
+          /female|samantha|aria|jenny|zira|karen|victoria|google us english/i.test(v.name)
+        ) || sorted.find(v => v.lang.startsWith('en')) || sorted[0];
+        if (preferred) voiceSelect.value = preferred.name;
+      }
+    }
+
+    populateVoices();
+    if (typeof synth.onvoiceschanged !== 'undefined') {
+      synth.onvoiceschanged = populateVoices;
+    }
+
+    function getCleanSpeechText(lineEl) {
+      if (lineEl.dataset.tts) {
+        return lineEl.dataset.tts;
+      }
+      // Clone node and strip speaker badge so TTS doesn't read "Miku Miku..."
+      const clone = lineEl.cloneNode(true);
+      const badge = clone.querySelector('.speaker-badge');
+      if (badge) badge.remove();
+
+      return clone.textContent
+        .replace(/~/g, '')
+        .replace(/\*/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function getSpeakerProfile(speaker) {
+      const baseRate = parseFloat(rateSlider.value);
+      switch (speaker) {
+        case 'miku':
+          return { pitch: 1.32, rate: Math.min(1.8, baseRate * 1.07), label: 'Miku' };
+        case 'neru-grumpy':
+          return { pitch: 0.88, rate: Math.max(0.6, baseRate * 0.94), label: 'Neru (Grumpy)' };
+        case 'neru-bubbly':
+          return { pitch: 1.45, rate: Math.min(1.8, baseRate * 1.13), label: 'Neru (Bubbly!)' };
+        default:
+          return { pitch: 1.0, rate: baseRate, label: 'Narrator' };
+      }
+    }
+
+    function clearHighlights() {
+      lines.forEach(l => l.classList.remove('speaking', 'zap-burst'));
+    }
+
+    function updateButtons() {
+      playBtn.disabled = isPlaying && !isPaused;
+      playBtn.textContent = isPaused ? '▶ Resume' : '▶ Read Aloud';
+      pauseBtn.disabled = !isPlaying || isPaused;
+      stopBtn.disabled = !isPlaying && !isPaused;
+    }
+
+    function speakLine(index, sessionId) {
+      if (sessionId !== speechSessionId) return;
+
+      if (index >= lines.length) {
+        stopSpeech(true);
+        return;
+      }
+
+      currentIndex = index;
+      const lineEl = lines[index];
+      const speaker = lineEl.dataset.speaker || 'narrator';
+      const profile = getSpeakerProfile(speaker);
+
+      clearHighlights();
+      lineEl.classList.add('speaking');
+      if (lineEl.dataset.zap === 'true') {
+        lineEl.classList.add('zap-burst');
+      }
+
+      lineEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+      statusText.textContent = `Speaking: ${profile.label}`;
+      progressText.textContent = `Line ${index + 1} / ${lines.length}`;
+
+      const utterance = new SpeechSynthesisUtterance(getCleanSpeechText(lineEl));
+      const selectedVoice = voices.find(v => v.name === voiceSelect.value);
+      if (selectedVoice) utterance.voice = selectedVoice;
+
+      utterance.pitch = profile.pitch;
+      utterance.rate = profile.rate;
+
+      utterance.onend = () => {
+        if (sessionId !== speechSessionId) return;
+        speakLine(index + 1, sessionId);
+      };
+
+      utterance.onerror = (e) => {
+        if (e.error === 'interrupted' || e.error === 'canceled') return;
+        if (sessionId === speechSessionId) {
+          speakLine(index + 1, sessionId);
+        }
+      };
+
+      synth.speak(utterance);
+    }
+
+    function startSpeech(fromIndex = currentIndex) {
+      if (!('speechSynthesis' in window)) {
+        alert('Sorry! Your browser does not support Web Speech TTS.');
+        return;
+      }
+
+      if (isPaused) {
+        synth.resume();
+        isPaused = false;
+        isPlaying = true;
+        statusText.textContent = 'Resumed reading...';
+        updateButtons();
+        return;
+      }
+
+      speechSessionId++;
+      synth.cancel();
+      isPlaying = true;
+      isPaused = false;
+      updateButtons();
+      speakLine(fromIndex, speechSessionId);
+    }
+
+    function pauseSpeech() {
+      if (!isPlaying || isPaused) return;
+      synth.pause();
+      isPaused = true;
+      statusText.textContent = 'Paused';
+      updateButtons();
+    }
+
+    function stopSpeech(finished = false) {
+      speechSessionId++;
+      synth.cancel();
+      isPlaying = false;
+      isPaused = false;
+      currentIndex = 0;
+      clearHighlights();
+      statusText.textContent = finished
+        ? 'Finished! Click Read Aloud to listen again.'
+        : 'Stopped. Click Read Aloud or any line to begin.';
+      progressText.textContent = finished
+        ? `Line ${lines.length} / ${lines.length}`
+        : `Line 0 / ${lines.length}`;
+      updateButtons();
+    }
+
+    playBtn.addEventListener('click', () => startSpeech(currentIndex));
+    pauseBtn.addEventListener('click', pauseSpeech);
+    stopBtn.addEventListener('click', () => stopSpeech(false));
+
+    rateSlider.addEventListener('input', () => {
+      rateVal.textContent = `${parseFloat(rateSlider.value).toFixed(2).replace(/\.00$/, '.0')}x`;
+    });
+
+    // Click any paragraph to start reading from that line
+    lines.forEach((lineEl, idx) => {
+      lineEl.addEventListener('click', () => {
+        isPaused = false;
+        startSpeech(idx);
+      });
+    });
+
+    // Clean up speech when leaving page
+    window.addEventListener('beforeunload', () => synth.cancel());
+  </script>
+
+
+
+<script src="./script.js"></script></body></html>
